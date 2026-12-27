@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حمّلها | Personal Media Downloader</title>
+<meta name="description" content="الصق رابط فيديو عام تملك حق تنزيله، اختر الجودة المتاحة فعلياً، واحفظه في ألبوم الصور على آيفون.">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حمّلها">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a33; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.09);
+  --text:#f4f6ff; --muted:#a7b0cc; --line:rgba(255,255,255,.13);
+  --accent:#7c5cff; --accent2:#00c2a8; --danger:#ff6b7a; --ok:#2ee6a8;
+  --shadow:0 24px 60px rgba(0,0,0,.45); --radius:20px;
+}
+html[data-theme="light"]{
+  --bg:#eef1fb; --bg2:#ffffff; --card:#ffffff; --card2:#f4f6ff;
+  --text:#141a2e; --muted:#5b657f; --line:#dde3f2; --shadow:0 24px 50px rgba(60,70,140,.16);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);
+  background:radial-gradient(900px 500px at 85% -10%,rgba(124,92,255,.35),transparent 60%),
+             radial-gradient(800px 500px at 5% 0%,rgba(0,194,168,.25),transparent 55%),var(--bg);
+  min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 26px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}
+.logo-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.4px}
+.tools{display:flex;gap:8px}
+.icon-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;
+  padding:9px 14px;cursor:pointer;font:inherit;font-weight:700;min-height:44px}
+.icon-btn:hover{background:var(--card2)}
+.hero{text-align:center;padding:18px 0 28px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.25;margin:0 0 12px}
+.hero h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:clamp(15px,2.6vw,18px);margin:0 auto;max-width:680px;line-height:1.9}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px;backdrop-filter:blur(10px)}
+.url-row{display:flex;gap:10px;flex-wrap:wrap}
+.url-box{flex:1 1 420px;display:flex;align-items:center;gap:8px;background:var(--bg2);
+  border:1.5px solid var(--line);border-radius:16px;padding:6px 8px 6px 14px}
+html[dir="ltr"] .url-box{padding:6px 14px 6px 8px}
+.url-box:focus-within{border-color:var(--accent)}
+.url-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);
+  font:inherit;font-size:16px;direction:ltr;text-align:left;min-height:44px}
+.mini-btn{border:0;background:var(--card2);color:var(--text);border-radius:11px;padding:9px 12px;
+  cursor:pointer;font:inherit;font-weight:700;white-space:nowrap;min-height:44px}
+.mini-btn:hover{filter:brightness(1.15)}
+.mini-btn.danger{color:var(--danger)}
+.primary{border:0;border-radius:16px;padding:0 28px;min-height:58px;cursor:pointer;color:#fff;
+  font:inherit;font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:inline-flex;align-items:center;gap:10px;justify-content:center}
+.primary:disabled{opacity:.55;cursor:wait}
+.secondary{border:1.5px solid var(--line);border-radius:16px;padding:0 22px;min-height:58px;cursor:pointer;
+  background:var(--card2);color:var(--text);font:inherit;font-size:16px;font-weight:800}
+.spinner{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.35);
+  border-top-color:#fff;animation:spin .8s linear infinite;display:none}
+.spinner.on{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rights{display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:var(--muted);
+  font-size:14px;line-height:1.8;cursor:pointer}
+.rights input{width:19px;height:19px;margin-top:3px;accent-color:var(--accent);flex:none}
+.platforms{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 4px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;
+  font-size:13.5px;font-weight:700;color:var(--muted)}
+.chip.limited{opacity:.65;border-style:dashed}
+.msg{display:none;margin-top:16px;border-radius:14px;padding:14px 16px;line-height:1.8;font-size:15px}
+.msg.show{display:block}
+.msg.error{background:rgba(255,107,122,.13);border:1px solid rgba(255,107,122,.45)}
+.msg.ok{background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.4)}
+.result{display:none;margin-top:22px;animation:fade .35s ease}
+.result.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.video-head{display:grid;grid-template-columns:300px 1fr;gap:20px}
+.thumb{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;inset-inline-start:10px;top:10px;background:rgba(0,0,0,.65);color:#fff;
+  border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800}
+.video-meta h2{margin:2px 0 8px;font-size:21px;line-height:1.6}
+.video-meta .sub{color:var(--muted);line-height:1.9;font-size:14.5px}
+h3.section{margin:24px 0 12px;font-size:17px}
+.formats{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.fmt{border:1.5px solid var(--line);background:var(--bg2);border-radius:16px;padding:15px;
+  text-align:start;color:var(--text);cursor:pointer;font:inherit;min-height:44px}
+.fmt:hover{border-color:var(--accent)}
+.fmt.selected{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(0,194,168,.22)}
+.fmt .q{font-size:19px;font-weight:800}
+.fmt .d{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.8}
+.fmt .ios{color:var(--ok);font-weight:800}
+.download-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.progress-wrap{display:none;margin-top:20px}
+.progress-wrap.show{display:block}
+.bar{height:14px;border-radius:999px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s;
+  background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.progress-text{color:var(--muted);margin-top:9px;font-size:14px;line-height:1.8}
+.gif-box{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
+.gif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.gif-grid label{display:grid;gap:7px;color:var(--muted);font-size:13.5px;font-weight:700}
+.gif-grid input,.gif-grid select{background:var(--bg2);border:1.5px solid var(--line);color:var(--text);
+  border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;min-height:48px;width:100%}
+.gif-preview{display:none;margin-top:16px;text-align:center}
+.gif-preview.show{display:block}
+.gif-preview img{max-width:100%;border-radius:16px;border:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:26px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step b{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;color:#fff;margin-bottom:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.step h4{margin:0 0 7px}.step p{margin:0;color:var(--muted);line-height:1.85;font-size:14px}
+.history{margin-top:26px;display:none}.history.show{display:block}
+.history-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.history ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}
+.history li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;
+  display:flex;gap:12px;align-items:center}
+.history li img{width:84px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;flex:none}
+.history .h-main{flex:1;min-width:0}
+.history .h-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history small{color:var(--muted);line-height:1.8}
+.history .h-actions{display:flex;gap:8px;flex-wrap:wrap}
+.help{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.help h3{margin:0 0 10px}.help p,.help li{color:var(--muted);line-height:1.95;font-size:14.5px}
+.help ol{margin:6px 0;padding-inline-start:22px}
+footer{color:var(--muted);text-align:center;line-height:2;font-size:13.5px;margin-top:38px}
+@media(max-width:720px){.video-head{grid-template-columns:1fr}.primary,.secondary{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="logo-mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>
+    </span><span><span data-i18n="brand">حمّلها</span><small>PERSONAL MEDIA DOWNLOADER</small></span></div>
+    <div class="tools">
+      <button class="icon-btn" id="langBtn" type="button">English</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="theme">☀</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1><span data-i18n="hero1">الصق الرابط…</span> <span class="grad" data-i18n="hero2">وحمّل الفيديو</span></h1>
+    <p data-i18n="heroSub">أداة واحدة للفيديوهات العامة التي تملك حق تنزيلها من منصات التواصل، بالجودات المتاحة فعلياً للفيديو، دون تثبيت أي برنامج.</p>
+  </section>
+
+  <main class="panel">
+    <form id="analyzeForm">
+      <div class="url-row">
+        <div class="url-box">
+          <input id="urlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                 placeholder="https://www.youtube.com/watch?v=…" aria-label="video url">
+          <button class="mini-btn" id="pasteBtn" type="button" data-i18n="paste">لصق</button>
+          <button class="mini-btn" id="clearBtn" type="button" data-i18n="clear">مسح</button>
+        </div>
+        <button class="primary" id="analyzeBtn" type="submit">
+          <span class="spinner" id="analyzeSpinner"></span><span id="analyzeLabel" data-i18n="analyze">تحليل الرابط</span>
+        </button>
+      </div>
+      <label class="rights">
+        <input type="checkbox" id="rights">
+        <span data-i18n="rights">أؤكد أن هذا المحتوى لي أو لديّ إذن بتنزيله، أو أن المنصة تسمح بتنزيله. لا يدعم الموقع المحتوى الخاص أو المحمي أو الذي يتطلب تسجيل دخول.</span>
+      </label>
+    </form>
+
+    <div class="platforms" id="platforms"></div>
+    <div class="msg" id="msg" role="alert"></div>
+
+    <section class="result" id="result">
+      <div class="video-head">
+        <div class="thumb">
+          <img id="thumb" alt="">
+          <video id="preview" controls playsinline preload="metadata" style="display:none"></video>
+          <span class="badge" id="platformBadge"></span>
+        </div>
+        <div class="video-meta">
+          <h2 id="videoTitle"></h2>
+          <div class="sub" id="videoSub"></div>
+          <div class="sub" id="previewNote"></div>
+        </div>
+      </div>
+
+      <h3 class="section" data-i18n="chooseQuality">اختر الجودة المتاحة فعلياً</h3>
+      <div class="formats" id="formats"></div>
+
+      <div class="download-row">
+        <button class="primary" id="downloadBtn" type="button" data-i18n="download">تحميل الآن</button>
+        <button class="primary" id="saveBtn" type="button" style="display:none" data-i18n="saveGallery">حفظ في ألبوم الصور</button>
+        <button class="secondary" id="filesBtn" type="button" style="display:none" data-i18n="saveFiles">تنزيل إلى الملفات</button>
+        <span class="sub" id="selectedInfo" style="color:var(--muted)"></span>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="bar"><i id="progressBar"></i></div>
+        <div class="progress-text" id="progressText"></div>
+      </div>
+
+      <section class="gif-box" id="gifBox">
+        <h3 class="section" data-i18n="gifTitle">تحويل جزء من الفيديو إلى GIF</h3>
+        <div class="sub" style="color:var(--muted);line-height:1.9" data-i18n="gifHint">حدد البداية والنهاية بالثواني (أو بصيغة دقيقة:ثانية)، بحد أقصى 30 ثانية.</div>
+        <div class="gif-grid">
+          <label><span data-i18n="gifStart">البداية</span><input id="gifStart" inputmode="decimal" value="0"></label>
+          <label><span data-i18n="gifEnd">النهاية</span><input id="gifEnd" inputmode="decimal" value="5"></label>
+          <label><span data-i18n="gifWidth">العرض</span>
+            <select id="gifWidth"><option>240</option><option>360</option><option selected>480</option><option>720</option></select></label>
+          <label><span>FPS</span>
+            <select id="gifFps"><option>5</option><option>10</option><option selected>15</option><option>24</option></select></label>
+          <label><span data-i18n="gifQuality">الجودة</span>
+            <select id="gifQuality">
+              <option value="low" data-i18n="qLow">منخفضة (حجم أصغر)</option>
+              <option value="medium" selected data-i18n="qMed">متوسطة</option>
+              <option value="high" data-i18n="qHigh">عالية</option>
+            </select></label>
+        </div>
+        <div class="download-row">
+          <button class="primary" id="gifBtn" type="button" data-i18n="gifCreate">إنشاء GIF</button>
+          <span class="sub" id="gifDuration" style="color:var(--muted)"></span>
+        </div>
+        <div class="progress-wrap" id="gifProgressWrap">
+          <div class="bar"><i id="gifProgressBar"></i></div>
+          <div class="progress-text" id="gifProgressText"></div>
+        </div>
+        <div class="gif-preview" id="gifPreview">
+          <img id="gifImg" alt="GIF">
+          <div class="progress-text" id="gifInfo"></div>
+          <div class="download-row" style="justify-content:center">
+            <button class="primary" id="gifSaveBtn" type="button" data-i18n="saveGallery">حفظ في ألبوم الصور</button>
+            <button class="secondary" id="gifFilesBtn" type="button" data-i18n="saveFiles">تنزيل إلى الملفات</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <section class="steps">
+    <div class="step"><b>1</b><h4 data-i18n="s1t">انسخ الرابط</h4><p data-i18n="s1">انسخ رابط الفيديو العام من المنصة.</p></div>
+    <div class="step"><b>2</b><h4 data-i18n="s2t">الصقه وحلّله</h4><p data-i18n="s2">يتعرف الموقع على المنصة ويعرض العنوان والصورة والجودات الحقيقية فقط.</p></div>
+    <div class="step"><b>3</b><h4 data-i18n="s3t">اختر واحفظ</h4><p data-i18n="s3">اختر الجودة، ثم احفظ في ألبوم الصور من قائمة مشاركة آيفون.</p></div>
+  </section>
+
+  <section class="history" id="history">
+    <div class="history-head">
+      <h3 class="section" style="margin:0" data-i18n="history">سجل التحميلات على هذا الجهاز</h3>
+      <button class="mini-btn" id="clearHistory" type="button" data-i18n="clearHistory">مسح السجل</button>
+    </div>
+    <ul id="historyList"></ul>
+  </section>
+
+  <section class="help">
+    <h3 data-i18n="helpTitle">إضافة الموقع إلى الشاشة الرئيسية للآيفون</h3>
+    <ol>
+      <li data-i18n="help1">افتح الموقع في متصفح Safari.</li>
+      <li data-i18n="help2">اضغط زر المشاركة أسفل الشاشة.</li>
+      <li data-i18n="help3">اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li>
+    </ol>
+    <p data-i18n="helpNote">ملاحظة: لا يسمح iOS لأي موقع ويب بالكتابة مباشرة داخل ألبوم الصور. لذلك يفتح زر «حفظ في ألبوم الصور» قائمة المشاركة الرسمية، وتختار منها «حفظ الفيديو» أو «حفظ الصورة» — ضغطتان فقط، وبدون المرور بمجلد التنزيلات.</p>
+  </section>
+
+  <footer data-i18n="footer">لا تُحفظ روابطك أو ملفاتك على الخادم بعد انتهاء التحميل بوقت قصير. احترم حقوق النشر وشروط كل منصة.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const I18N = {
+  ar:{brand:"حمّلها",hero1:"الصق الرابط…",hero2:"وحمّل الفيديو",
+    heroSub:"أداة واحدة للفيديوهات العامة التي تملك حق تنزيلها من منصات التواصل، بالجودات المتاحة فعلياً للفيديو، دون تثبيت أي برنامج.",
+    paste:"لصق",clear:"مسح",analyze:"تحليل الرابط",analyzing:"جارٍ التحليل…",
+    rights:"أؤكد أن هذا المحتوى لي أو لديّ إذن بتنزيله، أو أن المنصة تسمح بتنزيله. لا يدعم الموقع المحتوى الخاص أو المحمي أو الذي يتطلب تسجيل دخول.",
+    chooseQuality:"اختر الجودة المتاحة فعلياً",download:"تحميل الآن",downloading:"جارٍ تجهيز الملف…",
+    s1t:"انسخ الرابط",s1:"انسخ رابط الفيديو العام من المنصة.",
+    s2t:"الصقه وحلّله",s2:"يتعرف الموقع على المنصة ويعرض العنوان والصورة والجودات الحقيقية فقط.",
+    s3t:"اختر واحفظ",s3:"اختر الجودة، ثم احفظ في ألبوم الصور من قائمة مشاركة آيفون.",
+    history:"سجل التحميلات على هذا الجهاز",clearHistory:"مسح السجل",redownload:"إعادة التحميل",del:"حذف",
+    footer:"لا تُحفظ روابطك أو ملفاتك على الخادم بعد انتهاء التحميل بوقت قصير. احترم حقوق النشر وشروط كل منصة.",
+    needUrl:"الصق رابط الفيديو أولاً.",needRights:"أكّد أولاً أنك تملك حق تنزيل هذا المحتوى.",
+    pasteFail:"تعذّر اللصق التلقائي من الحافظة. الصق الرابط يدوياً.",
+    duration:"المدة",by:"بواسطة",sizeUnknown:"الحجم يظهر أثناء التحميل",withAudio:"مع الصوت",
+    mergedAudio:"يُدمج مع أفضل صوت",preview:"معاينة مباشرة متاحة في الصورة.",
+    noPreview:"المعاينة المباشرة غير متاحة لهذا المصدر، والصورة المصغرة أعلاه.",
+    queued:"في الانتظار…",processing:"جارٍ دمج الصوت والصورة وتجهيز الملف…",
+    done:"اكتمل تجهيز الملف.",failed:"فشل التحميل.",
+    selected:"المختار",limited:"محدود",unsupported:"غير مدعوم فعلياً بعد",
+    saveGallery:"حفظ في ألبوم الصور",saveFiles:"تنزيل إلى الملفات",saving:"جارٍ تجهيز الحفظ…",
+    saveHintVideo:"اضغط «حفظ في ألبوم الصور» ثم اختر «حفظ الفيديو» من قائمة المشاركة.",
+    saveHintImage:"اضغط «حفظ في ألبوم الصور» ثم اختر «حفظ الصورة» من قائمة المشاركة.",
+    saveFail:"تعذّر فتح قائمة الحفظ. نزّل الملف إلى الملفات ثم احفظه منها.",
+    iosOk:"متوافق مع ألبوم الصور",iosNo:"قد لا يقبله ألبوم الصور — اختر MP4",
+    largeWarn:"الملف كبير؛ الحفظ عبر المشاركة قد يبطئ. إن فشل، نزّله إلى الملفات.",
+    gifTitle:"تحويل جزء من الفيديو إلى GIF",
+    gifHint:"حدد البداية والنهاية بالثواني (أو بصيغة دقيقة:ثانية)، بحد أقصى 30 ثانية.",
+    gifStart:"البداية",gifEnd:"النهاية",gifWidth:"العرض",gifQuality:"الجودة",
+    qLow:"منخفضة (حجم أصغر)",qMed:"متوسطة",qHigh:"عالية",
+    gifCreate:"إنشاء GIF",gifMaking:"جارٍ إنشاء GIF…",gifDone:"اكتمل GIF — عاينه ثم احفظه.",
+    gifBad:"تأكد من البداية والنهاية: النهاية بعد البداية، والمدة 30 ثانية كحد أقصى.",
+    clipLen:"مدة المقطع",seconds:"ثانية",
+    helpTitle:"إضافة الموقع إلى الشاشة الرئيسية للآيفون",
+    help1:"افتح الموقع في متصفح Safari.",help2:"اضغط زر المشاركة أسفل الشاشة.",
+    help3:"اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».",
+    helpNote:"ملاحظة: لا يسمح iOS لأي موقع ويب بالكتابة مباشرة داخل ألبوم الصور. لذلك يفتح زر «حفظ في ألبوم الصور» قائمة المشاركة الرسمية، وتختار منها «حفظ الفيديو» أو «حفظ الصورة» — ضغطتان فقط، وبدون المرور بمجلد التنزيلات."},
+  en:{brand:"DownloadIt",hero1:"Paste the link…",hero2:"download the video",
+    heroSub:"One tool for public videos you have the right to download, with only the qualities actually available, and nothing to install.",
+    paste:"Paste",clear:"Clear",analyze:"Analyze link",analyzing:"Analyzing…",
+    rights:"I confirm this content is mine, I have permission to download it, or the platform allows downloading it. Private, protected, or login-only content is not supported.",
+    chooseQuality:"Choose an actually available quality",download:"Download now",downloading:"Preparing your file…",
+    s1t:"Copy the link",s1:"Copy the public video link from the platform.",
+    s2t:"Paste and analyze",s2:"The site detects the platform and shows the title, thumbnail, and only real qualities.",
+    s3t:"Choose and save",s3:"Pick a quality, then save to Photos from the iPhone share sheet.",
+    history:"Download history on this device",clearHistory:"Clear history",redownload:"Re-download",del:"Delete",
+    footer:"Your links and files are not kept on the server beyond a short time after download. Respect copyright and each platform's terms.",
+    needUrl:"Paste a video URL first.",needRights:"Please confirm you have the right to download this content.",
+    pasteFail:"Automatic paste was blocked. Paste the link manually.",
+    duration:"Duration",by:"by",sizeUnknown:"Size appears during download",withAudio:"with audio",
+    mergedAudio:"merged with best audio",preview:"Direct preview is available above.",
+    noPreview:"Direct preview is not available for this source; thumbnail shown above.",
+    queued:"Queued…",processing:"Merging audio and video and preparing the file…",
+    done:"Your file is ready.",failed:"Download failed.",
+    selected:"Selected",limited:"limited",unsupported:"not actually supported yet",
+    saveGallery:"Save to Photos",saveFiles:"Download to Files",saving:"Preparing to save…",
+    saveHintVideo:"Tap “Save to Photos”, then choose “Save Video” in the share sheet.",
+    saveHintImage:"Tap “Save to Photos”, then choose “Save Image” in the share sheet.",
+    saveFail:"Could not open the save sheet. Download to Files and save it from there.",
+    iosOk:"Photos-compatible",iosNo:"Photos may reject this — pick MP4",
+    largeWarn:"Large file; sharing may be slow. If it fails, download to Files.",
+    gifTitle:"Convert part of the video to GIF",
+    gifHint:"Set start and end in seconds (or minute:second), up to 30 seconds.",
+    gifStart:"Start",gifEnd:"End",gifWidth:"Width",gifQuality:"Quality",
+    qLow:"Low (smaller file)",qMed:"Medium",qHigh:"High",
+    gifCreate:"Create GIF",gifMaking:"Creating GIF…",gifDone:"GIF ready — preview it, then save.",
+    gifBad:"Check start/end: end after start, length at most 30 seconds.",
+    clipLen:"Clip length",seconds:"s",
+    helpTitle:"Add this site to your iPhone Home Screen",
+    help1:"Open the site in Safari.",help2:"Tap the Share button at the bottom.",
+    help3:"Choose “Add to Home Screen”, then “Add”.",
+    helpNote:"Note: iOS does not let any website write directly into Photos. So “Save to Photos” opens the official share sheet and you choose “Save Video” or “Save Image” — two taps, without going through Downloads."}
+};
+const PLATFORMS = [
+  ["TikTok",""],["X",""],["Instagram",""],["YouTube",""],["Facebook",""],
+  ["Snapchat Spotlight","limited"],["Pinterest",""],["Reddit",""],["Vimeo",""],
+  ["Dailymotion",""],["Twitch",""],["Threads","limited"]
+];
+let lang = localStorage.getItem("lang") || "ar";
+let currentUrl = "", currentVideo = null, selectedFormat = null;
+let lastJob = null, lastGifJob = null;
+const t = k => I18N[lang][k] || k;
+const fmtLabel = f => (lang === "en" && f.labelEn) ? f.labelEn : f.label;
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  $("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+  renderPlatforms(); renderHistory(); updateGifDuration();
+}
+function renderPlatforms(){
+  $("platforms").innerHTML = PLATFORMS.map(([name,cls]) =>
+    `<span class="chip ${cls}">${name}${cls ? " · " + (name==="Threads" ? t("unsupported") : t("limited")) : ""}</span>`).join("");
+}
+function showMsg(text, kind="error"){
+  const m = $("msg"); m.textContent = text; m.className = "msg show " + kind;
+  m.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function hideMsg(){ $("msg").className = "msg"; }
+function fmtBytes(n){
+  if(!n) return t("sizeUnknown");
+  const u=["B","KB","MB","GB"]; let i=0;
+  while(n>=1024 && i<u.length-1){n/=1024;i++;}
+  return n.toFixed(n>=10?0:1)+" "+u[i];
+}
+function fmtDuration(s){
+  if(!s && s!==0) return "";
+  s=Math.round(s); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0");
+}
+function parseTime(v){
+  v = String(v||"").trim();
+  if(/^\d+(\.\d+)?$/.test(v)) return parseFloat(v);
+  const m = v.match(/^(\d+):([0-5]?\d)(\.\d+)?$/);
+  if(m) return (+m[1])*60 + (+m[2]) + parseFloat(m[3]||0);
+  return NaN;
+}
+async function api(path, payload){
+  const res = await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)});
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.ok===false){
+    const e=data.error||{};
+    throw new Error(lang==="ar" ? (e.messageAr||t("failed")) : (e.messageEn||t("failed")));
+  }
+  return data;
+}
+function pollJob(jobId, barEl, textEl, onDone){
+  const timer = setInterval(async()=>{
+    try{
+      const res = await fetch("/api/jobs/"+jobId);
+      const data = await res.json(); const job = data.job||{};
+      if(job.status==="downloading"){
+        const p = job.progress;
+        barEl.style.width = (p==null?8:p)+"%";
+        textEl.textContent =
+          (p==null?"":p.toFixed(1)+"% · ")+fmtBytes(job.downloadedBytes)+
+          (job.totalBytes?" / "+fmtBytes(job.totalBytes):"")+
+          (job.speed?" · "+fmtBytes(job.speed)+"/s":"")+
+          (job.eta?" · ETA "+fmtDuration(job.eta):"");
+      }else if(job.status==="processing"){
+        barEl.style.width="92%"; textEl.textContent=t("processing");
+      }else if(job.status==="done"){
+        clearInterval(timer); barEl.style.width="100%";
+        onDone(job);
+      }else if(job.status==="error"){
+        clearInterval(timer);
+        const e=job.error||{};
+        showMsg(lang==="ar"?(e.messageAr||t("failed")):(e.messageEn||t("failed")));
+        onDone(null);
+      }
+    }catch{ /* transient poll failure: keep trying */ }
+  },900);
+}
+async function shareJob(job, btn){
+  if(!job) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = t("saving");
+  try{
+    const res = await fetch("/api/jobs/"+job.id+"/file");
+    if(!res.ok) throw new Error("fetch failed");
+    const blob = await res.blob();
+    const ext = (job.filename.split(".").pop()||"mp4").toLowerCase();
+    const type = {mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",
+                  mp3:"audio/mpeg",m4a:"audio/mp4",gif:"image/gif"}[ext] || blob.type || "video/mp4";
+    const file = new File([blob], job.filename, {type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file]});
+    }else{
+      downloadJob(job);
+    }
+  }catch(err){
+    if(err && err.name!=="AbortError") showMsg(t("saveFail"));
+  }finally{ btn.disabled=false; btn.textContent=old; }
+}
+function downloadJob(job){
+  if(!job) return;
+  const a=document.createElement("a");
+  a.href="/api/jobs/"+job.id+"/file"; a.download=job.filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+$("langBtn").onclick = () => { lang = lang==="ar"?"en":"ar"; localStorage.setItem("lang",lang); applyLang(); };
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.dataset.theme==="dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  $("themeBtn").textContent = next==="dark" ? "☀" : "☾";
+  localStorage.setItem("theme",next);
+};
+if(localStorage.getItem("theme")){
+  document.documentElement.dataset.theme = localStorage.getItem("theme");
+  $("themeBtn").textContent = document.documentElement.dataset.theme==="dark" ? "☀" : "☾";
+}
+$("pasteBtn").onclick = async () => {
+  try{ $("urlInput").value = (await navigator.clipboard.readText()).trim(); hideMsg(); }
+  catch{ showMsg(t("pasteFail")); $("urlInput").focus(); }
+};
+$("clearBtn").onclick = () => {
+  $("urlInput").value=""; $("result").classList.remove("show"); hideMsg(); $("urlInput").focus();
+};
+
+$("analyzeForm").onsubmit = async ev => {
+  ev.preventDefault(); hideMsg();
+  const url = $("urlInput").value.trim();
+  if(!url) return showMsg(t("needUrl"));
+  if(!$("rights").checked) return showMsg(t("needRights"));
+  const btn=$("analyzeBtn"); btn.disabled=true;
+  $("analyzeSpinner").classList.add("on"); $("analyzeLabel").textContent=t("analyzing");
+  try{
+    const {video} = await api("/api/analyze",{url,rightsConfirmed:true});
+    currentUrl=url; currentVideo=video; selectedFormat=null; lastJob=null; lastGifJob=null;
+    $("saveBtn").style.display="none"; $("filesBtn").style.display="none";
+    $("gifPreview").classList.remove("show");
+    $("platformBadge").textContent=video.platformName;
+    $("videoTitle").textContent=video.title||"—";
+    $("videoSub").textContent=[
+      video.uploader ? t("by")+" "+video.uploader : "",
+      video.duration ? t("duration")+" "+fmtDuration(video.duration) : ""
+    ].filter(Boolean).join(" · ");
+    const img=$("thumb"), vid=$("preview");
+    if(video.previewUrl){
+      vid.src=video.previewUrl; vid.poster=video.thumbnail||"";
+      vid.style.display="block"; img.style.display="none";
+      $("previewNote").textContent=t("preview");
+    }else{
+      vid.removeAttribute("src"); vid.style.display="none";
+      img.src=video.thumbnail||""; img.style.display="block";
+      $("previewNote").textContent=t("noPreview");
+    }
+    $("formats").innerHTML="";
+    video.formats.forEach((f,i)=>{
+      const b=document.createElement("button");
+      b.type="button"; b.className="fmt";
+      b.innerHTML=`<div class="q"></div><div class="d"></div>`;
+      b.querySelector(".q").textContent = fmtLabel(f) + (f.isBest && f.height ? " · "+f.height+"p" : "");
+      const parts=[f.ext.toUpperCase(), fmtBytes(f.filesize),
+        f.kind==="audio" ? "" : (f.hasAudio ? t("withAudio") : t("mergedAudio")),
+        f.fps ? Math.round(f.fps)+" fps" : ""].filter(Boolean);
+      b.querySelector(".d").textContent = parts.join(" · ");
+      if(f.kind==="video"){
+        const s=document.createElement("div");
+        s.className="d"+(f.iosCompatible?" ios":"");
+        s.textContent = f.iosCompatible ? "✓ "+t("iosOk") : t("iosNo");
+        b.appendChild(s);
+      }
+      b.onclick=()=>{
+        document.querySelectorAll(".fmt").forEach(x=>x.classList.remove("selected"));
+        b.classList.add("selected"); selectedFormat=f;
+        $("selectedInfo").textContent=t("selected")+": "+fmtLabel(f)+" · "+f.ext.toUpperCase();
+      };
+      $("formats").appendChild(b);
+      // Default: highest MP4 (Photos-friendly), else first entry.
+      if(i===0) b.click();
+    });
+    const firstMp4 = video.formats.findIndex(f=>f.kind==="video" && f.iosCompatible && !f.isBest);
+    if(firstMp4>0) $("formats").children[firstMp4].click();
+    if(video.duration){
+      $("gifEnd").value = String(Math.min(5, Math.floor(video.duration)||5));
+    }
+    updateGifDuration();
+    $("progressWrap").classList.remove("show");
+    $("gifProgressWrap").classList.remove("show");
+    $("result").classList.add("show");
+    $("result").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){ showMsg(err.message); }
+  finally{
+    btn.disabled=false; $("analyzeSpinner").classList.remove("on");
+    $("analyzeLabel").textContent=t("analyze");
+  }
+};
+
+async function startDownload(url, format, videoMeta){
+  hideMsg();
+  $("saveBtn").style.display="none"; $("filesBtn").style.display="none"; lastJob=null;
+  const btn=$("downloadBtn"); btn.disabled=true; btn.textContent=t("downloading");
+  $("progressWrap").classList.add("show");
+  $("progressBar").style.width="0%"; $("progressText").textContent=t("queued");
+  try{
+    const {jobId} = await api("/api/download",{
+      url, formatId:format.formatId, kind:format.kind, rightsConfirmed:true});
+    pollJob(jobId, $("progressBar"), $("progressText"), job=>{
+      btn.disabled=false; btn.textContent=t("download");
+      if(!job) return;
+      lastJob={id:jobId, filename:job.filename||"video.mp4"};
+      saveHistory(job, format, videoMeta, url);
+      const ext=(lastJob.filename.split(".").pop()||"").toLowerCase();
+      const canShare = !!(navigator.canShare && navigator.share);
+      $("filesBtn").style.display="";
+      if(canShare && ["mp4","mov","gif"].includes(ext)){
+        $("saveBtn").style.display="";
+        $("progressText").textContent = t("done")+" "+t("saveHintVideo")+
+          (job.filesize>200*1024*1024 ? " "+t("largeWarn") : "");
+      }else if(canShare){
+        $("saveBtn").style.display="";
+        $("progressText").textContent=t("done")+" "+fmtBytes(job.filesize);
+      }else{
+        $("progressText").textContent=t("done")+" "+(job.filename||"")+" · "+fmtBytes(job.filesize);
+        downloadJob(lastJob);
+      }
+    });
+  }catch(err){
+    showMsg(err.message); btn.disabled=false; btn.textContent=t("download");
+  }
+}
+$("downloadBtn").onclick = () => {
+  if(selectedFormat) startDownload(currentUrl, selectedFormat, currentVideo);
+};
+$("saveBtn").onclick = ev => shareJob(lastJob, ev.currentTarget);
+$("filesBtn").onclick = () => downloadJob(lastJob);
+
+/* ---------- GIF ---------- */
+function updateGifDuration(){
+  const s=parseTime($("gifStart").value), e=parseTime($("gifEnd").value);
+  $("gifDuration").textContent = (isFinite(s)&&isFinite(e)&&e>s)
+    ? t("clipLen")+": "+(e-s).toFixed(1)+" "+t("seconds") : "";
+}
+["gifStart","gifEnd"].forEach(id=>$(id).addEventListener("input",updateGifDuration));
+$("gifBtn").onclick = async () => {
+  hideMsg();
+  const start=parseTime($("gifStart").value), end=parseTime($("gifEnd").value);
+  if(!isFinite(start)||!isFinite(end)||end<=start||end-start>30) return showMsg(t("gifBad"));
+  const btn=$("gifBtn"); btn.disabled=true; btn.textContent=t("gifMaking");
+  $("gifPreview").classList.remove("show");
+  $("gifProgressWrap").classList.add("show");
+  $("gifProgressBar").style.width="5%"; $("gifProgressText").textContent=t("queued");
+  try{
+    const {jobId} = await api("/api/gif",{
+      url:currentUrl, rightsConfirmed:true, start, end,
+      width:+$("gifWidth").value, fps:+$("gifFps").value, quality:$("gifQuality").value});
+    pollJob(jobId, $("gifProgressBar"), $("gifProgressText"), job=>{
+      btn.disabled=false; btn.textContent=t("gifCreate");
+      if(!job) return;
+      lastGifJob={id:jobId, filename:job.filename||"clip.gif"};
+      $("gifImg").src="/api/jobs/"+jobId+"/file?inline=1";
+      $("gifInfo").textContent=t("gifDone")+" · "+fmtBytes(job.filesize)+" · "+t("saveHintImage");
+      $("gifPreview").classList.add("show");
+      saveHistory(job, {label:"GIF", ext:"gif", kind:"gif", formatId:"gif"}, currentVideo, currentUrl);
+    });
+  }catch(err){
+    showMsg(err.message); btn.disabled=false; btn.textContent=t("gifCreate");
+  }
+};
+$("gifSaveBtn").onclick = ev => shareJob(lastGifJob, ev.currentTarget);
+$("gifFilesBtn").onclick = () => downloadJob(lastGifJob);
+
+/* ---------- History (this device only) ---------- */
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem("history")||"[]"); }catch{ return []; }
+}
+function saveHistory(job, format, video, url){
+  const list=loadHistory();
+  list.unshift({
+    title:(video&&video.title)||job.title||job.filename, filename:job.filename,
+    thumbnail:video?video.thumbnail:null, platform:video?video.platformName:null,
+    quality:format?fmtLabel(format):null, ext:format?format.ext:null,
+    formatId:format?format.formatId:null, kind:format?format.kind:null,
+    url:url||null, size:job.filesize, at:new Date().toISOString()});
+  localStorage.setItem("history",JSON.stringify(list.slice(0,30)));
+  renderHistory();
+}
+function renderHistory(){
+  const list=loadHistory();
+  $("history").classList.toggle("show",list.length>0);
+  $("historyList").innerHTML="";
+  list.forEach((item,idx)=>{
+    const li=document.createElement("li");
+    if(item.thumbnail){
+      const img=document.createElement("img"); img.src=item.thumbnail; img.alt=""; img.loading="lazy";
+      li.appendChild(img);
+    }
+    const main=document.createElement("div"); main.className="h-main";
+    const title=document.createElement("div"); title.className="h-title";
+    title.textContent=item.title||item.filename||"—";
+    const meta=document.createElement("small");
+    meta.textContent=[item.platform, item.quality, (item.ext||"").toUpperCase(),
+      fmtBytes(item.size), new Date(item.at).toLocaleString(lang==="ar"?"ar-SA":"en-US")]
+      .filter(Boolean).join(" · ");
+    main.append(title,meta);
+    const actions=document.createElement("div"); actions.className="h-actions";
+    if(item.url && item.formatId && item.kind!=="gif"){
+      const re=document.createElement("button"); re.type="button"; re.className="mini-btn";
+      re.textContent=t("redownload");
+      re.onclick=()=>{
+        $("urlInput").value=item.url; $("rights").checked=true;
+        $("result").classList.add("show");
+        startDownload(item.url,
+          {formatId:item.formatId, kind:item.kind, label:item.quality, ext:item.ext},
+          {title:item.title, thumbnail:item.thumbnail, platformName:item.platform});
+        window.scrollTo({top:0,behavior:"smooth"});
+      };
+      actions.appendChild(re);
+    }
+    const del=document.createElement("button"); del.type="button"; del.className="mini-btn danger";
+    del.textContent=t("del");
+    del.onclick=()=>{
+      const l=loadHistory(); l.splice(idx,1);
+      localStorage.setItem("history",JSON.stringify(l)); renderHistory();
+    };
+    actions.appendChild(del);
+    li.append(main,actions);
+    $("historyList").appendChild(li);
+  });
+}
+$("clearHistory").onclick=()=>{localStorage.removeItem("history");renderHistory();};
+applyLang();
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
